@@ -1,0 +1,104 @@
+import csv
+import statistics
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.stats import gaussian_kde, norm
+import seaborn as sns
+import pandas as pd
+
+
+input_file = 'laptopprice.csv'
+
+prices = []
+weights = []
+pixels = []
+rams = []
+companies = []
+
+with open(input_file, newline='', encoding='utf-8') as csvfile:
+    reader = csv.DictReader(csvfile)
+    for row in reader:
+        try:
+            price = float(row['Price'])
+            weight = float(row['Weight'])
+            pixel = float(row['ppi'])
+            ram = float(row['Ram'])
+            rams.append(ram)
+            prices.append(price)
+            weights.append(weight)
+            pixels.append(pixel)
+        except ValueError:
+             continue
+
+if prices:
+    mean_prices = statistics.mean(prices)
+    standard_deviation_profits = statistics.stdev(prices)
+    density = gaussian_kde(prices)
+    x = np.linspace(min(prices), max(prices), len(prices))
+    normal_curve = norm.pdf(x, mean_prices, standard_deviation_profits)
+
+
+    plt.hist(prices, bins=90, edgecolor='black', density=True)
+    plt.plot(x, density(x), 'r', linewidth=2, label="KDE")
+    plt.plot(x, normal_curve, color='blue', label="Normal Distribution")
+    plt.title("Density Plot of Prices with Normal Curve")
+    plt.xlabel("Prices in Rupees")
+    plt.ylabel("Density")
+    plt.legend()
+    plt.show()
+
+if prices and weights:
+    plt.figure(figsize=(10, 6))
+    plt.scatter(prices, weights, edgecolor='black')
+
+    pricesr = np.array(prices)
+    weightsr = np.array(weights)
+    slope1, intercept1 = np.polyfit(pricesr, weightsr, 1)
+    regression_line1 = slope1 * pricesr + intercept1
+
+    plt.plot(pricesr, regression_line1, color='red', linewidth=2, label='Regression Line')
+    plt.title("Scatter Plot of Prices vs Weights with Regression Line")
+    plt.xlabel("Prices in Rupees")
+    plt.ylabel("Weight in Kilograms")
+    plt.legend()
+    plt.show()
+
+if prices and rams:
+    plt.figure(figsize=(10,6))
+    plt.scatter(prices, rams, edgecolor='black')
+
+    pricesr = np.array(prices)
+    ramsr = np.array(rams)
+    slope2, intercept2 = np.polyfit(pricesr, ramsr, 1)
+    regression_line2 = slope2 * pricesr + intercept2
+
+    plt.plot(pricesr, regression_line2, color='red', linewidth=2, label="Regression Line")
+    plt.title("Scatter Plot of Prices vs Ram Storages with Regression Line")
+    plt.xlabel("Prices in Rupees")
+    plt.ylabel("Ram Storage")
+    plt.legend()
+    plt.show()
+
+if rams and weights:
+    plt.figure(figsize=(10,6))
+    plt.scatter(rams, weights, edgecolor='black')
+
+    ramsr = np.array(rams)
+    weightsr = np.array(weights)
+    slope3, intercept3 = np.polyfit(ramsr, weightsr, 1)
+    regression_line3 = slope3 * ramsr + intercept3
+
+    plt.plot(ramsr, regression_line3, color='red', linewidth=2, label="Regression Line")
+    plt.title("Scatter Plot of Ram Storages vs Weights with Regression Line")
+    plt.xlabel("Ram Storage")
+    plt.ylabel("Weight in Kilograms")
+    plt.legend()
+    plt.show()
+
+    plt.figure(figsize=(10, 6))
+    plt.boxplot([prices],
+                vert=False,)
+    plt.title("Box Plot of Prices")
+    plt.ylabel("Prices in Rupees")
+    plt.xlabel("Values")
+    plt.show()
